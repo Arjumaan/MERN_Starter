@@ -1,121 +1,155 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
 import './App.css'
 
+const features = [
+  'Campus Events',
+  'Clubs & Activities',
+  'Student Community',
+  'Announcements',
+]
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [dashboard, setDashboard] = useState(null)
+  const [selectedTab, setSelectedTab] = useState('events')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    async function loadDashboard() {
+      try {
+        const response = await fetch('http://localhost:5000/api/dashboard')
+
+        if (!response.ok) {
+          throw new Error('Failed to load dashboard data')
+        }
+
+        const result = await response.json()
+        setDashboard(result)
+      } catch (err) {
+        setError('Unable to reach the backend API.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadDashboard()
+  }, [])
+
+  const items = selectedTab === 'events' ? dashboard?.events ?? [] : dashboard?.clubs ?? []
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main className="app-shell">
+      <section className="hero-panel">
+        <nav className="topbar">
+          <div className="brand">
+            <span className="brand-mark">C</span>
+            CampusConnect
+          </div>
+          <div className="nav-links">
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+          </div>
+        </nav>
 
-      <div className="ticks"></div>
+        <div className="hero-content">
+          <div className="hero-copy">
+            <p className="eyebrow">Student life, simplified</p>
+            <h1>One place for everything happening on campus.</h1>
+            <p className="subtitle">
+              Discover events, connect with clubs, and stay updated with everything
+              your college community has to offer.
+            </p>
+            <div className="cta-row">
+              <button type="button" className="primary-btn" onClick={() => setSelectedTab('events')}>
+                Explore Events
+              </button>
+              <button type="button" className="secondary-btn" onClick={() => setSelectedTab('clubs')}>
+                Join Clubs
+              </button>
+            </div>
+          </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+          <div className="hero-card">
+            <div className="mini-header">
+              <span className="dot green"></span>
+              <span>Live Campus Feed</span>
+            </div>
+            <ul>
+              {features.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <section id="features" className="stats-grid">
+        {dashboard ? (
+          <>
+            <article>
+              <strong>{dashboard.stats.events}+</strong>
+              <span>Events this month</span>
+            </article>
+            <article>
+              <strong>{dashboard.stats.clubs}</strong>
+              <span>Active clubs</span>
+            </article>
+            <article>
+              <strong>{dashboard.stats.rating}</strong>
+              <span>Student satisfaction</span>
+            </article>
+          </>
+        ) : (
+          <article className="loading-state">
+            <strong>{loading ? 'Loading...' : 'Unavailable'}</strong>
+            <span>{error || 'Fetching dashboard data'}</span>
+          </article>
+        )}
+      </section>
+
+      <section className="data-panel">
+        <div className="panel-header">
+          <h2>{selectedTab === 'events' ? 'Upcoming Events' : 'Featured Clubs'}</h2>
+          <div className="toggle-row">
+            <button
+              type="button"
+              className={selectedTab === 'events' ? 'tab active' : 'tab'}
+              onClick={() => setSelectedTab('events')}
+            >
+              Events
+            </button>
+            <button
+              type="button"
+              className={selectedTab === 'clubs' ? 'tab active' : 'tab'}
+              onClick={() => setSelectedTab('clubs')}
+            >
+              Clubs
+            </button>
+          </div>
+        </div>
+
+        {loading ? (
+          <p className="status-text">Loading latest campus updates...</p>
+        ) : error ? (
+          <p className="status-text error">{error}</p>
+        ) : (
+          <div className="list-grid">
+            {items.map((item) => (
+              <article key={item.id} className="list-card">
+                <span className="pill">{selectedTab === 'events' ? item.category : item.focus}</span>
+                <h3>{selectedTab === 'events' ? item.title : item.name}</h3>
+                <p>
+                  {selectedTab === 'events'
+                    ? `${item.date} • ${item.location}`
+                    : `${item.members} members`}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
   )
 }
 
